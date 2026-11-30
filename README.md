@@ -216,6 +216,8 @@ cascade:
     build:
       render: link
       list: always
+    sitemap:
+      disable: true
 ---
 ```
 
@@ -248,7 +250,7 @@ cascade:
   slides = "Slides"                # button label on talk/post pages
 ```
 
-Responsive navbar collapsing is controlled solely by CSS (`@media (max-width: 1080px)` in `site.css` — override in `custom_css` if desired); `navigation.js` reads the button's computed visibility rather than duplicating a breakpoint.
+Responsive navbar collapsing is controlled solely by CSS (`@media (max-width: 1240px)` in `site.css` — override in `custom_css` if desired); `navigation.js` reads the button's computed visibility rather than duplicating a breakpoint.
 
 ## Layout & partial map
 

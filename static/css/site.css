@@ -1247,7 +1247,7 @@ a.badge:hover {
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .site-header {
     align-items: flex-start;
     flex-direction: column;
@@ -1404,5 +1404,32 @@ a.badge:hover {
 
   .search-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 390px) {
+  .site-header {
+    padding: 0.8rem 0.75rem;
+  }
+
+  .site-header-bar {
+    gap: 0.5rem;
+  }
+
+  .site-title {
+    font-size: 1.08rem;
+    gap: 0.45rem;
+  }
+
+  .hanko,
+  .hanko svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .menu-toggle {
+    padding: 0.28rem 0.5rem;
+    gap: 0.35rem;
+    font-size: 0.72rem;
   }
 }
