@@ -50,7 +50,7 @@ Every top-level content section under `content/` should be declared under `[para
 | `post`         | Magazine list of `page-card` items (date · author · tags)                  | Prose article with `page-meta` + featured image              |
 | `publications` | Compact `publication-row` list (year · title · authors · venue · actions)  | (typically disabled — see *Disabling single pages* below)    |
 | `project-tags` | Project grid built from configured tags; cards link to canonical tag pages | Not used for leaf pages                                      |
-| `resources`    | Structured card list of software/tools/resources from frontmatter `items`  | Not used for leaf pages                                      |
+| `resources`    | Structured card list of software/tools/resources (leaf pages or frontmatter `items`) | (typically disabled via `cascade`, like `publications`)     |
 | `page`         | Just the prose; no child enumeration                                       | Standard prose article                                       |
 
 Sections not declared in config default to `class = "post"` and are **hidden from the nav if they have no child pages** (controlled by `params.macademia.navigation.hide_empty_sections`, default `true`). Always declare a section's class — even `class = "page"` — if you want it in the nav without children.
@@ -97,29 +97,49 @@ Define each project once under `[[params.macademia.projects.items]]`. Order in t
   featured = false
 ```
 
-Optional: set `params.macademia.projects.sections = ["posts", "talks", "publications"]` to customize section grouping order on project tag pages (any other tagged sections append automatically).
+Optional: set `params.macademia.projects.sections = ["publications", "talks", "software", "posts"]` (the default) to customize section grouping order on project tag pages (any other tagged sections append automatically).
 
-To add a rich write-up and optional figure above the linked papers/posts on any project tag page, create `content/tags/<tag>/_index.md` (with an optional bundled `featured.png`/`featured.jpg` plus `image_alt` / `image_caption` frontmatter).
+To add a rich write-up, optional figure, or per-project section override on any project tag page, create `content/tags/<tag>/_index.md` (with an optional bundled `featured.png`/`featured.jpg` plus `image_alt` / `image_caption` frontmatter). Setting `sections` in a project's `_index.md` frontmatter (e.g. `sections: [publications, talks, software]`) overrides the default order and hides any omitted sections.
 
 ### Software / Resources sections
 
-Declare a section with `class = "resources"` and list items in its `_index.md` frontmatter:
+Declare a section with `class = "resources"`. To make entries taggable (so they appear on project and tag pages as well as in search), store each tool as a leaf page under `content/software/<slug>/index.md` with a `cascade` on `content/software/_index.md` disabling single pages:
 
 ```yaml
+# content/software/_index.md
 ---
 title: Software
 summary: Packages, web apps, and reusable tools.
-items:
-  - name: Tool Name
-    kind: R Package / Web App
-    summary: Short description of what the tool does.
-    links:
-      - label: GitHub
-        url: https://github.com/adalovelace/tool
-      - label: Paper
-        url: https://doi.org/10.xxx/xxx
+cascade:
+  - target:
+      kind: page
+    build:
+      render: link
+      list: always
+    sitemap:
+      disable: true
 ---
 ```
+
+```yaml
+# content/software/tool-name/index.md
+---
+title: Tool Name
+resource_kind: R Package / Web App
+homepage: https://github.com/adalovelace/tool
+weight: 10
+tags:
+  - project-alpha
+summary: Short description of what the tool does.
+links:
+  - label: GitHub
+    url: https://github.com/adalovelace/tool
+  - label: Paper
+    url: https://doi.org/10.xxx/xxx
+---
+```
+
+Leaf pages are ordered by `weight`. Legacy `items:` lists on `_index.md` frontmatter remain supported as a fallback when no leaf pages are present.
 
 ## Homepage
 
@@ -229,7 +249,7 @@ cascade:
 - **Setup**: Add `content/search.md` with `type: search`, `url: /search/`, and `exclude_search: true`, and include `"JSON"` in `[outputs] home`. The header search box automatically appears only when `/search/` exists and `params.macademia.search.enabled` is not `false`.
 - **Indexed sections**: By default, all sections declared under `[params.macademia.sections]` are indexed automatically (no duplicate list to maintain). Set `params.macademia.search.sections` only if you want to restrict search to a subset.
 - **Per-page exclusion**: set `private: true` or `exclude_search: true` in frontmatter.
-- **Permalinks**: for unrendered `class = "publications"` leaf pages, search results link to `doi_url` (fallback `fulltext`, `full_text`, then `RelPermalink`).
+- **Permalinks**: for unrendered `class = "publications"` leaf pages, search results link to `doi_url` (fallback `fulltext`, `full_text`, then `RelPermalink`). For `class = "resources"` leaf pages, search results link to `/<section>/#<title-slug>`.
 - **Client**: `static/js/search.js` fetches `/index.json`, scores by term hits in title/summary/authors/tags/body, sorts by score then date, caps at 30.
 
 ## Tweakable knobs
@@ -275,6 +295,7 @@ layouts/
     page-meta.html         # date · authors · tags row
     publication-card.html  # compact publication row
     publication-links.html # Full text + Behind the Scene pills
+    resource-card.html     # software / resource card (leaf page or legacy item)
     project-card.html      # project cards for configured project tags
     macademia/
       brush.html                  # matcha brushstroke SVG

@@ -876,7 +876,8 @@ a.badge:hover {
   gap: 0.5rem 1rem;
 }
 
-.resource-card h2 {
+.resource-card h2,
+.resource-card h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
@@ -884,21 +885,43 @@ a.badge:hover {
   line-height: 1.25;
 }
 
-.resource-card h2 a {
+.resource-card h2 a,
+.resource-card h3 a {
   color: var(--ink);
   text-decoration: none;
 }
 
-.resource-card h2 a:hover {
+.resource-card h2 a:hover,
+.resource-card h3 a:hover {
   color: var(--matcha);
 }
 
-.resource-kind {
-  color: var(--matcha);
+.resource-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.resource-kind {
+  color: var(--matcha);
+}
+
+.resource-project {
+  color: var(--ink-faint);
+  text-decoration: none;
+}
+
+a.resource-project:hover {
+  color: var(--matcha);
+}
+
+.related-section .resource-list {
+  margin-top: 0.5rem;
 }
 
 .resource-summary {

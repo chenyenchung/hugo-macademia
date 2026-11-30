@@ -49,11 +49,14 @@
       {{- with .kind -}}{{- $resourceText = $resourceText | append . -}}{{- end -}}
       {{- with .summary -}}{{- $resourceText = $resourceText | append . -}}{{- end -}}
     {{- end -}}
-    {{- $content := delimit (slice .Plain .Params.journal .Params.journal_short .Params.doi (delimit $projects " ") (delimit $resourceText " ")) " " -}}
+    {{- $content := delimit (slice .Plain .Params.resource_kind .Params.kind .Params.journal .Params.journal_short .Params.doi (delimit $projects " ") (delimit $resourceText " ")) " " -}}
     {{- $permalink := .RelPermalink -}}
     {{- $sectionConfig := partial "macademia/section-config.html" (dict "site" $.Site "section" $section) -}}
-    {{- if and (eq ($sectionConfig.class | default "post") "publications") (eq .Kind "page") -}}
+    {{- $sectionClass := $sectionConfig.class | default "post" -}}
+    {{- if and (eq $sectionClass "publications") (eq .Kind "page") -}}
       {{- $permalink = .Params.doi_url | default .Params.fulltext | default .Params.full_text | default .RelPermalink -}}
+    {{- else if and (eq $sectionClass "resources") (eq .Kind "page") -}}
+      {{- $permalink = printf "/%s/#%s" $section (.Title | urlize) | relURL -}}
     {{- end -}}
     {{- $item := dict
       "title" .Title

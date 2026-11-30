@@ -56,16 +56,25 @@
     {{ if $isProject }}
       {{ $pages := .Pages }}
       {{ $projects := .Site.Params.macademia.projects | default dict }}
-      {{ $orderedSections := $projects.sections | default (slice "posts" "talks" "publications") }}
       {{ $sections := slice }}
-      {{ range $orderedSections }}
-        {{ if not (in $sections .) }}
-          {{ $sections = $sections | append . }}
+      {{ if isset .Params "sections" }}
+        {{ range (.Params.sections | default (slice)) }}
+          {{ $sec := lower (string .) }}
+          {{ if and $sec (not (in $sections $sec)) }}
+            {{ $sections = $sections | append $sec }}
+          {{ end }}
         {{ end }}
-      {{ end }}
-      {{ range $pages }}
-        {{ if and .Section (not (in $sections .Section)) }}
-          {{ $sections = $sections | append .Section }}
+      {{ else }}
+        {{ $orderedSections := $projects.sections | default (slice "publications" "talks" "software" "posts") }}
+        {{ range $orderedSections }}
+          {{ if not (in $sections .) }}
+            {{ $sections = $sections | append . }}
+          {{ end }}
+        {{ end }}
+        {{ range $pages }}
+          {{ if and .Section (not (in $sections .Section)) }}
+            {{ $sections = $sections | append .Section }}
+          {{ end }}
         {{ end }}
       {{ end }}
       {{ range $sections }}
@@ -82,6 +91,12 @@
                   {{ partial "publication-card.html" (dict "page" . "showProject" false "heading" "h3") }}
                 {{ end }}
               </div>
+            {{ else if eq $childClass "resources" }}
+              <div class="resource-list">
+                {{ range $matches.ByWeight }}
+                  {{ partial "resource-card.html" (dict "page" . "showProject" false "heading" "h3") }}
+                {{ end }}
+              </div>
             {{ else }}
               <div class="item-list compact">
                 {{ range $matches.ByDate.Reverse }}
@@ -94,11 +109,15 @@
       {{ end }}
     {{ else }}
       {{ $pubPages := slice }}
+      {{ $resourcePages := slice }}
       {{ $otherPages := slice }}
       {{ range .Pages.ByDate.Reverse }}
         {{ $pageConfig := partial "macademia/section-config.html" (dict "site" $.Site "section" .Section) }}
-        {{ if eq ($pageConfig.class | default "post") "publications" }}
+        {{ $pageClass := $pageConfig.class | default "post" }}
+        {{ if eq $pageClass "publications" }}
           {{ $pubPages = $pubPages | append . }}
+        {{ else if eq $pageClass "resources" }}
+          {{ $resourcePages = $resourcePages | append . }}
         {{ else }}
           {{ $otherPages = $otherPages | append . }}
         {{ end }}
@@ -117,6 +136,17 @@
           <div class="pub-row-list">
             {{ range $pubPages }}
               {{ partial "publication-card.html" (dict "page" . "heading" "h3") }}
+            {{ end }}
+          </div>
+        </section>
+      {{ end }}
+      {{ if $resourcePages }}
+        {{ $resSection := (index $resourcePages 0).Section }}
+        <section class="related-section">
+          <h2>{{ partial "macademia/section-name.html" (dict "site" .Site "section" $resSection) }}</h2>
+          <div class="resource-list">
+            {{ range $resourcePages }}
+              {{ partial "resource-card.html" (dict "page" . "heading" "h3") }}
             {{ end }}
           </div>
         </section>

@@ -35,7 +35,7 @@
                 {{ $hide = true }}
               {{ end }}
             {{ else if eq $class "resources" }}
-              {{ if eq (len (.Params.items | default (slice))) 0 }}
+              {{ if and (eq (len .Pages) 0) (eq (len (.Params.items | default (slice))) 0) }}
                 {{ $hide = true }}
               {{ end }}
             {{ else if and (ne $class "page") (eq (len .Pages) 0) }}

@@ -1,0 +1,91 @@
+{{ $page := false }}
+{{ $item := false }}
+{{ $showProject := true }}
+{{ $anchor := false }}
+{{ $heading := "h2" }}
+{{ if reflect.IsMap . }}
+  {{ with .page }}{{ $page = . }}{{ end }}
+  {{ with .item }}{{ $item = . }}{{ end }}
+  {{ if isset . "showProject" }}
+    {{ $showProject = .showProject }}
+  {{ end }}
+  {{ if isset . "anchor" }}
+    {{ $anchor = .anchor }}
+  {{ end }}
+  {{ with .heading }}
+    {{ $heading = . }}
+  {{ end }}
+{{ else }}
+  {{ $page = . }}
+{{ end }}
+{{ $name := "" }}
+{{ $kind := "" }}
+{{ $summary := "" }}
+{{ $links := slice }}
+{{ $primaryURL := "" }}
+{{ $anchorID := "" }}
+{{ $projectLabel := "" }}
+{{ $projectURL := "" }}
+{{ if $page }}
+  {{ $name = $page.Title }}
+  {{ $kind = $page.Params.resource_kind | default $page.Params.kind }}
+  {{ $summary = $page.Params.summary | default $page.Summary }}
+  {{ $links = $page.Params.links | default (slice) }}
+  {{ $primaryURL = $page.Params.homepage | default $page.Params.link }}
+  {{ if and (not $primaryURL) (gt (len $links) 0) }}
+    {{ $primaryURL = (index $links 0).url }}
+  {{ end }}
+  {{ $anchorID = $name | urlize }}
+  {{ if $showProject }}
+    {{ with (partial "macademia/project-tags-from-page.html" (dict "site" $page.Site "page" $page)) }}
+      {{ $key := index . 0 }}
+      {{ $projectLabel = partial "macademia/project-label.html" (dict "site" $page.Site "tag" $key) }}
+      {{ $projectURL = partial "macademia/project-url.html" (dict "tag" $key) }}
+    {{ end }}
+  {{ end }}
+{{ else if $item }}
+  {{ $name = $item.name }}
+  {{ $kind = $item.kind }}
+  {{ $summary = $item.summary }}
+  {{ $links = $item.links | default (slice) }}
+  {{ $primaryURL = $item.url | default $item.homepage | default $item.link }}
+  {{ if and (not $primaryURL) (gt (len $links) 0) }}
+    {{ $primaryURL = (index $links 0).url }}
+  {{ end }}
+  {{ $anchorID = $name | urlize }}
+{{ end }}
+<article class="resource-card"{{ if and $anchor $anchorID }} id="{{ $anchorID }}"{{ end }}>
+  <div class="resource-card-head">
+    {{ if $primaryURL }}
+      {{ $primaryExternal := or (hasPrefix $primaryURL "http://") (hasPrefix $primaryURL "https://") }}
+      {{ $targetAttrs := cond $primaryExternal " target=\"_blank\" rel=\"noopener\"" "" }}
+      {{ printf "<%s><a href=\"%s\"%s>%s</a></%s>" $heading ($primaryURL | relURL | htmlEscape) $targetAttrs ($name | htmlEscape) $heading | safeHTML }}
+    {{ else }}
+      {{ printf "<%s>%s</%s>" $heading ($name | htmlEscape) $heading | safeHTML }}
+    {{ end }}
+    {{ if or $kind $projectLabel }}
+      <span class="resource-meta">
+        {{ with $kind }}<span class="resource-kind">{{ . }}</span>{{ end }}
+        {{ if and $kind $projectLabel }}<span class="pub-sep" aria-hidden="true">·</span>{{ end }}
+        {{ with $projectLabel }}
+          {{ if $projectURL }}
+            <a class="resource-project" href="{{ $projectURL }}">{{ . }}</a>
+          {{ else }}
+            <span class="resource-project">{{ . }}</span>
+          {{ end }}
+        {{ end }}
+      </span>
+    {{ end }}
+  </div>
+  {{ with $summary }}<p class="resource-summary">{{ . }}</p>{{ end }}
+  {{ with $links }}
+    <div class="resource-links">
+      {{ range $idx, $link := . }}
+        {{ $external := or (hasPrefix $link.url "http://") (hasPrefix $link.url "https://") }}
+        <a class="link-pill {{ if eq $idx 0 }}primary{{ else }}ghost{{ end }}" href="{{ $link.url | relURL }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}>
+          {{ $link.label }} <span class="pill-arrow" aria-hidden="true">{{ if $external }}↗{{ else }}→{{ end }}</span>
+        </a>
+      {{ end }}
+    </div>
+  {{ end }}
+</article>
