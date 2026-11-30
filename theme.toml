@@ -1,0 +1,8 @@
+name = "Macademia"
+license = "MIT"
+licenselink = "https://github.com/chenyenchung/hugo-macademia/blob/main/LICENSE"
+description = "A minimalist Hugo theme for academic portfolio sites."
+homepage = "https://github.com/chenyenchung/hugo-macademia"
+tags = ["academic", "portfolio", "minimal", "dark", "blog"]
+features = ["publications", "projects", "search", "responsive"]
+min_version = "0.160.1"
