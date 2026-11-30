@@ -186,6 +186,7 @@ year: 2025
 tags:                                    # ordinary tags; configured project tags render as projects
   - "project-alpha"
 featured: true                           # controls homepage featured list
+featured_weight: 1                       # optional: pins to top of homepage featured list (1, 2, ...)
 pdf: "/publications/example.pdf"         # optional → "PDF ↗" pill
 preprint: "https://doi.org/..."          # optional → "Preprint ↗" pill
 code: "https://github.com/..."           # optional → "Code ↗" pill

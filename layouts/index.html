@@ -57,7 +57,18 @@
   {{ end }}
 
   {{ with .Site.GetPage ($home.publications_section | default "publications") }}
-    {{ $featured := first ($home.publications_count | default 4) ((where .Pages "Params.featured" true).ByDate.Reverse) }}
+    {{ $allFeatured := (where .Pages "Params.featured" true).ByDate.Reverse }}
+    {{ $pinned := slice }}
+    {{ $unpinned := slice }}
+    {{ range $allFeatured }}
+      {{ if gt (int (.Params.featured_weight | default 0)) 0 }}
+        {{ $pinned = $pinned | append . }}
+      {{ else }}
+        {{ $unpinned = $unpinned | append . }}
+      {{ end }}
+    {{ end }}
+    {{ $pinned = sort $pinned "Params.featured_weight" "asc" }}
+    {{ $featured := first ($home.publications_count | default 4) ($pinned | append $unpinned) }}
     {{ if $featured }}
       <section class="home-section">
         {{ partial "macademia/section-divider.html" (dict
