@@ -26,6 +26,7 @@
         </p>
       {{ end }}
       <h1 class="home-title">{{ .Site.Title }}<span class="title-period">.</span></h1>
+      {{ with $home.role }}<p class="home-role">{{ . }}</p>{{ end }}
       {{- $summary := $.Site.Params.description -}}
       {{- with $about }}{{- with .Params.summary }}{{- $summary = . }}{{- end }}{{- end }}
       <p class="home-summary">{{ $summary }}</p>

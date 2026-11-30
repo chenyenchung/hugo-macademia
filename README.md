@@ -128,6 +128,7 @@ The homepage hero pulls from `[params.macademia.home]` plus the `about` section'
 ```toml
 [params.macademia.home]
   eyebrow                 = "Field One / Field Two / Field Three"
+  role                    = "Ph.D. · Postdoctoral Fellow, Example University"  # optional degree & appointment line
   avatar_alt              = "Portrait of Ada Lovelace"
   summary_section         = "about"          # page whose .Params.summary fills the hero copy
   publications_section    = "publications"
